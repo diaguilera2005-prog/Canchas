@@ -1,5 +1,7 @@
-﻿from django.conf import settings
+﻿from datetime import time
+from django.conf import settings
 from django.db import models
+
 
 class PerfilUsuario(models.Model):
     ROLES = [
@@ -17,6 +19,7 @@ class PerfilUsuario(models.Model):
     def __str__(self):
         return f"{self.user.username} ({self.get_rol_display()})"
 
+
 class Cancha(models.Model):
     nombre = models.CharField(max_length=120)
     ciudad = models.CharField(max_length=80, db_index=True)
@@ -24,12 +27,15 @@ class Cancha(models.Model):
     telefono = models.CharField(max_length=30)
     jugadores_por_cancha = models.PositiveIntegerField(default=10)
     precio_hora = models.PositiveIntegerField()
+    hora_apertura = models.TimeField(default=time(17, 0))
+    hora_cierre = models.TimeField(default=time(23, 0))
     latitud = models.FloatField()
     longitud = models.FloatField()
     activa = models.BooleanField(default=True)
 
     def __str__(self):
         return f"{self.nombre} ({self.ciudad})"
+
 
 class Reserva(models.Model):
     ESTADOS = [

@@ -3,7 +3,8 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
-from .models import PerfilUsuario
+from .models import Cancha, PerfilUsuario
+
 
 class RegistroForm(UserCreationForm):
     nombre_completo = forms.CharField(max_length=120, required=True, label="Nombre completo")
@@ -74,6 +75,31 @@ class RegistroForm(UserCreationForm):
             )
         return user
 
+
 class LoginLocalForm(AuthenticationForm):
     username = forms.CharField(label="Usuario")
     password = forms.CharField(label="Contraseña", widget=forms.PasswordInput)
+
+
+class CanchaForm(forms.ModelForm):
+    class Meta:
+        model = Cancha
+        fields = [
+            "nombre",
+            "ciudad",
+            "direccion",
+            "telefono",
+            "jugadores_por_cancha",
+            "precio_hora",
+            "hora_apertura",
+            "hora_cierre",
+            "latitud",
+            "longitud",
+            "activa",
+        ]
+        widgets = {
+            "hora_apertura": forms.TimeInput(attrs={"type": "time"}),
+            "hora_cierre": forms.TimeInput(attrs={"type": "time"}),
+            "latitud": forms.NumberInput(attrs={"step": "any"}),
+            "longitud": forms.NumberInput(attrs={"step": "any"}),
+        }
