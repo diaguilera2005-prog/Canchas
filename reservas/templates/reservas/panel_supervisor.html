@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Supervisor</title>
+  <style>
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:#f3f6f4; color:#0f172a; }
+    .wrap { max-width:1180px; margin:2rem auto; padding:0 1rem; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:1.25rem; margin-bottom:1.25rem; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { border-bottom:1px solid #e2e8f0; padding:0.75rem; text-align:left; vertical-align:top; }
+    .bloque { border:1px solid #cbd5e1; border-radius:8px; padding:0.5rem; margin-bottom:0.4rem; background:#f8fafc; font-size:0.86rem; }
+    .ocupado { border-color:#fca5a5; background:#fef2f2; }
+    button { border:none; border-radius:7px; padding:0.35rem 0.65rem; font-weight:600; cursor:pointer; }
+    .btn-liberar { background:#dc2626; color:#fff; }
+    .btn-reabrir { background:#15803d; color:#fff; }
+    .msg { background:#dcfce7; color:#166534; padding:0.75rem; border-radius:9px; margin-bottom:1rem; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Panel de Supervisor</h1>
+      <div>
+        <a href="{% url 'inicio' %}">Mapa</a> · <a href="{% url 'logout' %}">Cerrar sesión</a>
+      </div>
+    </div>
+
+    {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+
+    <form method="get" class="card" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end;">
+      <label>Fecha <input type="date" name="fecha" value="{{ fecha }}"></label>
+      <label>Cancha
+        <select name="cancha">
+          <option value="">Todas</option>
+          {% for c in canchas %}
+            <option value="{{ c.id }}" {% if cancha_seleccionada == c.id|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn-reabrir">Filtrar</button>
+    </form>
+
+    <div class="card">
+      <table>
+        <thead><tr><th>Cancha</th><th>Estado de bloques ({{ fecha }})</th></tr></thead>
+        <tbody>
+          {% for fila in filas %}
+          <tr>
+            <td><strong>{{ fila.cancha.nombre }}</strong><br><small>{{ fila.cancha.ciudad }}</small></td>
+            <td>
+              {% for b in fila.bloques %}
+                <div class="bloque {% if b.reserva %}ocupado{% endif %}">
+                  <strong>{{ b.hora }}</strong> —
+                  {% if b.reserva %}
+                    Ocupado por <strong>{{ b.reserva.cliente_nombre }}</strong> ({{ b.reserva.cliente_telefono }})
+                    <form method="post" style="display:inline;margin-left:0.5rem;">
+                      {% csrf_token %}
+                      <input type="hidden" name="reserva_id" value="{{ b.reserva.id }}">
+                      <input type="hidden" name="accion" value="liberar">
+                      <button type="submit" class="btn-liberar">Marcar disponible</button>
+                    </form>
+                  {% else %}
+                    <span style="color:#15803d;font-weight:600;">Disponible</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

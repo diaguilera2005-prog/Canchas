@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro · Canchas</title>
+  <style>
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:#f3f6f4; color:#0f172a; }
+    .wrap { max-width:520px; margin:2.2rem auto; padding:0 1rem; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:1.6rem; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    h1 { margin:0 0 0.4rem; font-size:1.5rem; }
+    .muted { color:#64748b; font-size:0.9rem; margin-bottom:1.2rem; }
+    p { margin:0 0 0.85rem; }
+    label { display:block; font-weight:600; margin-bottom:0.3rem; font-size:0.9rem; }
+    input, select { width:100%; box-sizing:border-box; padding:0.62rem 0.8rem; border:1px solid #cbd5e1; border-radius:9px; font:inherit; background:#fff; }
+    .helptext { display:block; color:#64748b; font-size:0.78rem; margin-top:0.25rem; }
+    .errorlist { color:#991b1b; background:#fee2e2; padding:0.45rem 0.7rem; border-radius:8px; list-style:none; margin:0.3rem 0 0; font-size:0.84rem; }
+    button { width:100%; background:#15803d; color:#fff; border:none; border-radius:9px; padding:0.78rem; font:inherit; font-weight:700; cursor:pointer; margin-top:0.4rem; }
+    button:hover { background:#166534; }
+    .links { margin-top:1rem; display:flex; justify-content:space-between; font-size:0.9rem; }
+    a { color:#15803d; text-decoration:none; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Crear cuenta</h1>
+      <p class="muted">Registro local con validación en SQLite para usuarios o supervisores.</p>
+      <form method="post" id="form-registro" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <p>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {{ field.errors }}
+          </p>
+        {% endfor %}
+        <button type="submit">Registrarme</button>
+      </form>
+      <div class="links">
+        <a href="{% url 'login' %}">Ya tengo cuenta</a>
+        <a href="{% url 'inicio' %}">← Volver al mapa</a>
+      </div>
+    </div>
+  </div>
+    <script>
+    const form = document.getElementById("form-registro");
+    const rolSelect = document.getElementById("id_rol");
+    const claveInput = document.getElementById("id_clave_supervisor");
+    const claveContainer = claveInput ? claveInput.closest("p") : null;
+    const tel = document.getElementById("id_telefono");
+    const p1 = document.getElementById("id_password1");
+    const p2 = document.getElementById("id_password2");
+
+    function actualizarCampoClave() {
+      if (!rolSelect || !claveContainer) return;
+      const esSupervisor = rolSelect.value === "supervisor";
+      claveContainer.style.display = esSupervisor ? "block" : "none";
+      if (!esSupervisor) {
+        claveInput.value = "";
+      }
+    }
+
+    if (rolSelect) {
+      rolSelect.addEventListener("change", actualizarCampoClave);
+      actualizarCampoClave();
+    }
+
+    form.addEventListener("submit", (e) => {
+      const errores = [];
+      if (tel && tel.value.replace(/\D/g, "").length < 8) {
+        errores.push("Ingresa un teléfono de al menos 8 dígitos.");
+      }
+      if (p1 && p2 && p1.value !== p2.value) {
+        errores.push("Las contraseñas no coinciden.");
+      }
+      if (rolSelect && rolSelect.value === "supervisor" && claveInput && !claveInput.value.trim()) {
+        errores.push("Debes ingresar la clave de autorización para crear una cuenta de supervisor.");
+      }
+      if (errores.length) {
+        e.preventDefault();
+        alert(errores.join("\n"));
+      }
+    });
+  </script>
+
+</body>
+</html>
